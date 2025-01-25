@@ -9,40 +9,27 @@ from homeassistant.helpers import entity_registry as er
 
 from .const import DOMAIN, RATING_UPDATE_INTERVAL
 from .coordinator import MovieSensorCoordinator
-from .types import Movie
+from .types import Movie, PPConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
 SCAN_INTERVAL = datetime.timedelta(seconds=RATING_UPDATE_INTERVAL)
 
 
-async def async_setup_platform(hass: HomeAssistant, config, async_add_entities):
-    """Set up sensors from YAML."""
-    if DOMAIN not in hass.data:
-        return
-
-    # Get the API from the YAML setup
-    api = hass.data[DOMAIN]["yaml"]
-
-    # Fetch initial movie list
-    movies = await api.fetch_movies()
-    sensors = [MovieSensorEntity(api, movie) for movie in movies]
-    async_add_entities(sensors, update_before_add=True)
-
-
-async def async_setup_entry(hass: HomeAssistant, config_entry, async_add_entities):
+async def async_setup_entry(
+    hass: HomeAssistant, entry: PPConfigEntry, async_add_entities
+):
     """Set up sensors from UI."""
-    api = hass.data[DOMAIN][config_entry.entry_id]
-
     # Create the coordinator
-    coordinator = MovieSensorCoordinator(hass, api)
+    coordinator = MovieSensorCoordinator(hass, entry)
     hass.data[DOMAIN]["coordinator"] = coordinator
 
     # Perform the first update
-    await coordinator.async_refresh()
+    await coordinator.async_config_entry_first_refresh()
 
     # Track the existing sensors
     existing_sensors: dict[int, MovieSensorEntity] = {}
+    hass.data[DOMAIN]["existing_sensors"] = existing_sensors
 
     # Handle dynamic entity updates
     async def update_entities():
@@ -88,29 +75,36 @@ class MovieSensorEntity(SensorEntity):
         self.coordinator = coordinator
         self._movie = movie
         self._rating = None
-        self._attr_name = f"movie_{movie.originaltitle}"
+        self._attr_name = movie.originaltitle
         self._attr_unique_id = movie.uuid
+        self._attr_icon = "mdi:movie-open"
+        self._attr_device_id = coordinator.device_id
+        self._attr_device_info = coordinator.device_info
 
     async def async_update(self):
         """Fetch additional data for the movie."""
-        movie_name = self._movie.originaltitle
-        movie_date = datetime.datetime.strptime(
-            self._movie.releasedate, "%Y-%m-%dT%H:%M"
-        )
-        rating = await self.coordinator.api.fetch_movie_details(
-            movie_name, movie_date.year
-        )
-        self._rating = rating
+        try:
+            movie_name = self._movie.originaltitle
+            movie_date = datetime.datetime.strptime(
+                self._movie.releasedate, "%Y-%m-%dT%H:%M"
+            )
+            rating = await self.coordinator.api.fetch_movie_details(
+                movie_name, movie_date.year
+            )
+            self._rating = rating
+        except Exception as e:
+            _LOGGER.error(f"Error updating sensor for {self._movie.originaltitle}: {e}")
 
     async def async_remove(self):
         """Remove the entity when it's no longer needed."""
-        self.coordinator.existing_sensors.pop(self._movie["uuid"], None)
+        existing_sensors = self.hass.data[DOMAIN]["existing_sensors"]
+        existing_sensors.pop(self._movie.uuid, None)
         await super().async_remove()
 
     @property
     def state(self):
         """Return the state of the sensor."""
-        return self._rating.criticsscore
+        return getattr(self._rating, "criticsscore", None)
 
     @property
     def extra_state_attributes(self):
@@ -119,8 +113,8 @@ class MovieSensorEntity(SensorEntity):
             "title": self._movie.originaltitle,
             "genre": self._movie.genre,
             "classification": self._movie.classification,
-            "criticsrating": self._rating.criticsrating,
-            "criticsscore": self._rating.criticsscore,
-            "audiencerating": self._rating.audiencerating,
-            "audiencescore": self._rating.audiencescore,
+            "criticsrating": getattr(self._rating, "criticsrating", None),
+            "criticsscore": getattr(self._rating, "criticsscore", None),
+            "audiencerating": getattr(self._rating, "audiencerating", None),
+            "audiencescore": getattr(self._rating, "audiencescore", None),
         }

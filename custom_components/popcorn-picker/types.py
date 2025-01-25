@@ -1,6 +1,9 @@
 """The Popcorn Picker data types."""
 
+from dataclasses import dataclass
 from pydantic import BaseModel
+
+from homeassistant.config_entries import ConfigEntry
 
 
 class Movie(BaseModel):
@@ -22,3 +25,13 @@ class MovieRating(BaseModel):
     audiencerating: str
     audiencescore: int
     url: str
+
+
+@dataclass
+class PPConfig:
+    """Popcorn Picker Config."""
+
+    param1: str
+
+
+type PPConfigEntry = ConfigEntry[PPConfig]

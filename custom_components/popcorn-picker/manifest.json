@@ -6,7 +6,8 @@
   "domain": "popcorn-picker",
   "iot_class": "cloud_polling",
   "name": "Popcorn Picker",
-  "requirements": [],
+  "requirements": ["aiohttp", "pydantic"],
   "version": "1.0.0",
-  "platforms": ["sensor"]
+  "platforms": ["sensor"],
+  "logo": "logo.png"
 }

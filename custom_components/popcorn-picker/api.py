@@ -1,12 +1,14 @@
 """API clients to access movie data."""
 
+import logging
 from typing import Any, Dict, List, Optional
 import uuid
 
 import aiohttp
-import requests
 
 from .types import Movie, MovieRating
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class _NOSCinemasClient:
@@ -39,7 +41,14 @@ class MovieAPI:
     async def fetch_movies(self) -> list[Movie]:
         """Fetch the latest catalog."""
         movies = await self.cinema_client.get_movie_catalog()
-        return movies[:2]
+        # Use a dictionary comprehension to remove duplicates
+        unique_movies = {
+            (movie.originaltitle, movie.releasedate): movie for movie in movies
+        }.values()
+
+        # Convert to a list if needed
+        movies = list(unique_movies)
+        return movies
 
     async def fetch_movie_details(self, title, year) -> MovieRating:
         """Fetch details from a movie."""
@@ -67,10 +76,23 @@ class _RottenTomatoesClient:
             data = await self._query_api(name)
             hits = self._extract_hits(data)
             movie = self._find_matching_movie(hits, name, year)
+            if not movie:
+                # Some movies have its premiere in the year before in Film Festival
+                # but have its theatrical release later depending on the region.
+                # It's worth it to try searching the previous year.
+                movie = self._find_matching_movie(hits, name, year - 1)
 
-            return self._format_movie_ratings(movie) if movie else None
+            if not movie:
+                _LOGGER.warning(f"No movie found for {name} ({year})")
+                return None
+
+            return self._format_movie_ratings(movie)
+        except aiohttp.ClientError as e:
+            _LOGGER.error(f"HTTP error while fetching ratings for {name}: {e}")
+            return None
         except Exception as e:
-            raise RuntimeError(f"[RT API] Error retrieving movie ratings: {e}")
+            _LOGGER.error(f"Unexpected error while fetching ratings for {name}: {e}")
+            return None
 
     async def _query_api(self, name: str) -> Dict[str, Any]:
         """Send an asynchronous request to the Rotten Tomatoes API."""
@@ -107,12 +129,12 @@ class _RottenTomatoesClient:
 
     @staticmethod
     def _find_matching_movie(
-        hits: list[dict[str, Any]], name: str, year: int
+        hits: list[dict[str, Any]], name: str, year: int, desperate: bool = False
     ) -> dict[str, Any] | None:
         """Find a movie in the hits list that matches the given name and year."""
         for movie in hits:
             if movie.get("releaseYear") == year and (
-                movie.get("title") == name or name in movie.get("title", "")
+                movie.get("title") == name or movie.get("title", "") in name
             ):
                 return movie
         return None
