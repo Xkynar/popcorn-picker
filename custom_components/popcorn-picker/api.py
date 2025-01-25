@@ -1,6 +1,7 @@
 """API clients to access movie data."""
 
 import logging
+from datetime import datetime
 from typing import Any, Dict, List, Optional
 import uuid
 
@@ -25,8 +26,52 @@ class _NOSCinemasClient:
             response.raise_for_status()  # Raise for HTTP errors
             allMovies_data = await response.json()
             allMovies_data = allMovies_data["data"]["movieList"]["items"]
+
+            # Filter (in-theater and unique)
             catalog_data = filter(lambda m: m["intheaters"], allMovies_data)
-            return [Movie(**movie) for movie in catalog_data]
+            unique_catalog_data = {
+                (movie["originaltitle"], movie["releasedate"]): movie
+                for movie in catalog_data
+            }.values()
+            catalog_data = list(unique_catalog_data)
+
+            return [
+                Movie(
+                    uuid=movie["uuid"],
+                    originaltitle=movie["originaltitle"],
+                    releasedate=datetime.strptime(
+                        movie["releasedate"], "%Y-%m-%dT%H:%M"
+                    ),
+                    title=movie.get("title", None),
+                    classification=movie.get("classification", None),
+                    genre=movie.get("genre", None),
+                    format=movie.get("format", None),
+                    synopsis=movie.get("synopsis", {}).get("plaintext")
+                    if movie.get("synopsis")
+                    else None,
+                    director=movie.get("director", None),
+                    cast=movie.get("cast", None),
+                    highlightstartdate=datetime.strptime(
+                        movie["highlightstartdate"], "%Y-%m-%dT%H:%M"
+                    )
+                    if movie.get("highlightstartdate")
+                    else None,
+                    highlightenddate=datetime.strptime(
+                        movie["highlightenddate"], "%Y-%m-%dT%H:%M"
+                    )
+                    if movie.get("highlightenddate")
+                    else None,
+                    portraitimage=movie.get("portraitimages", {}).get("path")
+                    if movie.get("portraitimages")
+                    else None,
+                    landscapeimage=movie.get("landscapeimages", {}).get("path")
+                    if movie.get("landscapeimages")
+                    else None,
+                    trailer=movie.get("trailer", None),
+                    duration=movie.get("duration", None),
+                )
+                for movie in catalog_data
+            ]
 
 
 class MovieAPI:
@@ -40,15 +85,7 @@ class MovieAPI:
 
     async def fetch_movies(self) -> list[Movie]:
         """Fetch the latest catalog."""
-        movies = await self.cinema_client.get_movie_catalog()
-        # Use a dictionary comprehension to remove duplicates
-        unique_movies = {
-            (movie.originaltitle, movie.releasedate): movie for movie in movies
-        }.values()
-
-        # Convert to a list if needed
-        movies = list(unique_movies)
-        return movies
+        return await self.cinema_client.get_movie_catalog()
 
     async def fetch_movie_details(self, title, year) -> MovieRating:
         """Fetch details from a movie."""

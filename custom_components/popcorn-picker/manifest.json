@@ -8,6 +8,5 @@
   "name": "Popcorn Picker",
   "requirements": ["aiohttp", "pydantic"],
   "version": "1.0.0",
-  "platforms": ["sensor"],
-  "logo": "logo.png"
+  "platforms": ["sensor"]
 }

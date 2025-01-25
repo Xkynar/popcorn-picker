@@ -9,7 +9,7 @@ from homeassistant.helpers import entity_registry as er
 
 from .const import DOMAIN, RATING_UPDATE_INTERVAL
 from .coordinator import MovieSensorCoordinator
-from .types import Movie, PPConfigEntry
+from .types import Movie, MovieRating, PPConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -46,7 +46,7 @@ async def async_setup_entry(
             existing_sensors[movie_id] = sensor
             new_entities.append(sensor)
         if new_entities:
-            async_add_entities(new_entities)
+            async_add_entities(new_entities, True)
 
         # Remove obsolete sensors
         to_remove = current_movie_ids - new_movie_ids
@@ -74,7 +74,7 @@ class MovieSensorEntity(SensorEntity):
         """Initialize the sensor."""
         self.coordinator = coordinator
         self._movie = movie
-        self._rating = None
+        self._rating = MovieRating()
         self._attr_name = movie.originaltitle
         self._attr_unique_id = movie.uuid
         self._attr_icon = "mdi:movie-open"
@@ -84,14 +84,11 @@ class MovieSensorEntity(SensorEntity):
     async def async_update(self):
         """Fetch additional data for the movie."""
         try:
-            movie_name = self._movie.originaltitle
-            movie_date = datetime.datetime.strptime(
-                self._movie.releasedate, "%Y-%m-%dT%H:%M"
-            )
             rating = await self.coordinator.api.fetch_movie_details(
-                movie_name, movie_date.year
+                self._movie.originaltitle, self._movie.releasedate.year
             )
-            self._rating = rating
+            if rating is not None:
+                self._rating = rating
         except Exception as e:
             _LOGGER.error(f"Error updating sensor for {self._movie.originaltitle}: {e}")
 
@@ -104,17 +101,30 @@ class MovieSensorEntity(SensorEntity):
     @property
     def state(self):
         """Return the state of the sensor."""
-        return getattr(self._rating, "criticsscore", None)
+        return self._rating.criticsscore
 
     @property
     def extra_state_attributes(self):
         """Return extra state attributes."""
+        title = self._movie.originaltitle or self._movie.title
+        releasedate = self._movie.highlightstartdate or self._movie.releasedate
+        enddate = self._movie.highlightenddate
         return {
-            "title": self._movie.originaltitle,
-            "genre": self._movie.genre,
-            "classification": self._movie.classification,
-            "criticsrating": getattr(self._rating, "criticsrating", None),
-            "criticsscore": getattr(self._rating, "criticsscore", None),
-            "audiencerating": getattr(self._rating, "audiencerating", None),
-            "audiencescore": getattr(self._rating, "audiencescore", None),
+            "title": title,
+            "releasedate": releasedate.strftime("%d-%m-%Y") if releasedate else "?",
+            "enddate": enddate.strftime("%d-%m-%Y") if enddate else "?",
+            "classification": self._movie.classification or "?",
+            "genre": self._movie.genre or "?",
+            "format": self._movie.format or "?",
+            "synopsis": self._movie.synopsis or "?",
+            "director": self._movie.director or "?",
+            "cast": self._movie.cast or "?",
+            "portraitimage": self._movie.portraitimage or "?",
+            "landscapeimage": self._movie.landscapeimage or "?",
+            "trailer": self._movie.trailer or "?",
+            "duration": self._movie.duration or "?",
+            "criticsrating": self._rating.criticsrating or "?",
+            "criticsscore": self._rating.criticsscore or "?",
+            "audiencerating": self._rating.audiencerating or "?",
+            "audiencescore": self._rating.audiencescore or "?",
         }
