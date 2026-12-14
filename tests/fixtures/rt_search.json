@@ -1,0 +1,29 @@
+{
+  "results": [
+    {"index": "other_index", "hits": [{"title": "Dune: Part Three", "releaseYear": 2026}]},
+    {
+      "index": "content_rt",
+      "hits": [
+        {"title": "", "releaseYear": 2026, "vanity": "empty_title"},
+        {
+          "title": "Dune: Part Three",
+          "releaseYear": 2026,
+          "vanity": "dune_part_three",
+          "rottenTomatoes": {"criticsScore": 92, "audienceScore": 88, "certifiedFresh": true}
+        },
+        {
+          "title": "Zero Hero",
+          "releaseYear": 2026,
+          "vanity": "zero_hero",
+          "rottenTomatoes": {"criticsScore": 0}
+        },
+        {
+          "title": "Festival Darling",
+          "releaseYear": 2025,
+          "vanity": "festival_darling",
+          "rottenTomatoes": {"criticsScore": 59, "audienceScore": 60, "certifiedFresh": false}
+        }
+      ]
+    }
+  ]
+}

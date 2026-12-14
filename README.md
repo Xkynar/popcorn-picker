@@ -90,6 +90,17 @@ grid_options:
 
 ---
 
+## Development
+
+```bash
+python3.13 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.test.txt
+pytest            # tests + coverage
+ruff check . && ruff format --check .
+```
+
+---
+
 ## Support
 For support, please open an issue or visit the [Home Assistant Community Forum](https://community.home-assistant.io/).
 

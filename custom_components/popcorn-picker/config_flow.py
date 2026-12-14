@@ -1,9 +1,10 @@
-import voluptuous as vol
+"""Config flow for the Popcorn Picker integration."""
 
 from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResult
+import voluptuous as vol
 
-from .const import DOMAIN, NAME
+from .const import CONF_PARAM1, DOMAIN, NAME
 
 
 class PopcornPickerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -17,7 +18,7 @@ class PopcornPickerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 step_id="user",
                 data_schema=vol.Schema(
                     {
-                        vol.Required("param1"): str,
+                        vol.Required(CONF_PARAM1): str,
                     }
                 ),
             )

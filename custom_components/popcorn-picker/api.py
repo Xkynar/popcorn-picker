@@ -1,8 +1,8 @@
 """API clients to access movie data."""
 
-import logging
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+import logging
+from typing import Any
 import uuid
 
 import aiohttp
@@ -15,14 +15,15 @@ _LOGGER = logging.getLogger(__name__)
 class _NOSCinemasClient:
     """Client to interact with NOS Cinemas API."""
 
-    def __init__(self) -> None:
+    def __init__(self, session: aiohttp.ClientSession) -> None:
         """Initialize the NOS Cinemas client."""
+        self.session = session
         self.base_url = "https://www.cinemas.nos.pt/graphql/execute.json/cinemas"
 
     async def get_movie_catalog(self) -> list[Movie]:
         """Fetch the movie catalog asynchronously."""
         url = f"{self.base_url}/getAllMovies"
-        async with aiohttp.ClientSession() as session, session.get(url) as response:
+        async with self.session.get(url) as response:
             response.raise_for_status()  # Raise for HTTP errors
             allMovies_data = await response.json()
             allMovies_data = allMovies_data["data"]["movieList"]["items"]
@@ -77,17 +78,19 @@ class _NOSCinemasClient:
 class MovieAPI:
     """Client to orchestrate the APIs."""
 
-    def __init__(self, param1) -> None:
+    def __init__(
+        self, session: aiohttp.ClientSession, param1: str | None = None
+    ) -> None:
         """Initialize the orchestration client."""
         self.param1 = param1
-        self.cinema_client = _NOSCinemasClient()
-        self.rt_client = _RottenTomatoesClient()
+        self.cinema_client = _NOSCinemasClient(session)
+        self.rt_client = _RottenTomatoesClient(session)
 
     async def fetch_movies(self) -> list[Movie]:
         """Fetch the latest catalog."""
         return await self.cinema_client.get_movie_catalog()
 
-    async def fetch_movie_details(self, title, year) -> MovieRating:
+    async def fetch_movie_details(self, title: str, year: int) -> MovieRating | None:
         """Fetch details from a movie."""
         return await self.rt_client.get_movie_ratings(title, year)
 
@@ -95,8 +98,9 @@ class MovieAPI:
 class _RottenTomatoesClient:
     """Client to interact with the Rotten Tomatoes API."""
 
-    def __init__(self) -> None:
+    def __init__(self, session: aiohttp.ClientSession) -> None:
         """Initialize the Rotten Tomatoes client."""
+        self.session = session
         self.base_url = "https://79frdp12pn-dsn.algolia.net/1/indexes/*"
         self.headers = {
             "Content-Type": "application/json",
@@ -120,22 +124,21 @@ class _RottenTomatoesClient:
                 movie = self._find_matching_movie(hits, name, year - 1)
 
             if not movie:
-                _LOGGER.warning(f"No movie found for {name} ({year})")
+                _LOGGER.warning("No movie found for %s (%s)", name, year)
                 return None
 
             return self._format_movie_ratings(movie)
         except aiohttp.ClientError as e:
-            _LOGGER.error(f"HTTP error while fetching ratings for {name}: {e}")
+            _LOGGER.error("HTTP error while fetching ratings for %s: %s", name, e)
             return None
-        except Exception as e:
-            _LOGGER.error(f"Unexpected error while fetching ratings for {name}: {e}")
+        except Exception:
+            _LOGGER.exception("Unexpected error while fetching ratings for %s", name)
             return None
 
-    async def _query_api(self, name: str) -> Dict[str, Any]:
+    async def _query_api(self, name: str) -> dict[str, Any]:
         """Send an asynchronous request to the Rotten Tomatoes API."""
         async with (
-            aiohttp.ClientSession() as session,
-            session.post(
+            self.session.post(
                 f"{self.base_url}/queries",
                 json={
                     "requests": [
@@ -166,13 +169,14 @@ class _RottenTomatoesClient:
 
     @staticmethod
     def _find_matching_movie(
-        hits: list[dict[str, Any]], name: str, year: int, desperate: bool = False
+        hits: list[dict[str, Any]], name: str, year: int
     ) -> dict[str, Any] | None:
         """Find a movie in the hits list that matches the given name and year."""
         for movie in hits:
-            if movie.get("releaseYear") == year and (
-                movie.get("title") == name or movie.get("title", "") in name
-            ):
+            title = movie.get("title") or ""
+            if not title:
+                continue
+            if movie.get("releaseYear") == year and (title == name or title in name):
                 return movie
         return None
 
@@ -183,24 +187,28 @@ class _RottenTomatoesClient:
         return MovieRating(
             url=f"https://www.rottentomatoes.com/m/{movie.get('vanity')}",
             audiencerating=_RottenTomatoesClient._get_audience_rating(
-                rotten_tomatoes.get("audienceScore", 0)
+                rotten_tomatoes.get("audienceScore")
             ),
             audiencescore=rotten_tomatoes.get("audienceScore"),
             criticsrating=_RottenTomatoesClient._get_critics_rating(
-                rotten_tomatoes.get("criticsScore", 0),
+                rotten_tomatoes.get("criticsScore"),
                 rotten_tomatoes.get("certifiedFresh", False),
             ),
             criticsscore=rotten_tomatoes.get("criticsScore"),
         )
 
     @staticmethod
-    def _get_critics_rating(score: int, certified_fresh: bool) -> str:
+    def _get_critics_rating(score: int | None, certified_fresh: bool) -> str | None:
         """Get the critics rating based on score and certification."""
+        if score is None:
+            return None
         if certified_fresh:
             return "Certified Fresh"
         return "Fresh" if score >= 60 else "Rotten"
 
     @staticmethod
-    def _get_audience_rating(score: int) -> str:
+    def _get_audience_rating(score: int | None) -> str | None:
         """Get the audience rating based on the score."""
+        if score is None:
+            return None
         return "Upright" if score >= 60 else "Spilled"
