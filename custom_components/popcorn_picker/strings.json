@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Popcorn Picker",
+        "description": "Adds a sensor for every movie currently in NOS Cinemas theaters, with its Rotten Tomatoes scores."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Popcorn Picker is already configured."
+    }
+  }
+}

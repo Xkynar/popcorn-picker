@@ -1,0 +1,14 @@
+{
+  "domain": "popcorn_picker",
+  "name": "Popcorn Picker",
+  "codeowners": ["@Xkynar"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/Xkynar/popcorn-picker",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Xkynar/popcorn-picker/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "2.0.0"
+}

@@ -2,14 +2,18 @@
 
 from datetime import datetime
 import logging
+import re
 from typing import Any
+import unicodedata
 import uuid
 
 import aiohttp
 
-from .types import Movie, MovieRating
+from .models import Movie, MovieRating
 
 _LOGGER = logging.getLogger(__name__)
+
+NOS_DATE_FORMAT = "%Y-%m-%dT%H:%M"
 
 
 class _NOSCinemasClient:
@@ -21,68 +25,67 @@ class _NOSCinemasClient:
         self.base_url = "https://www.cinemas.nos.pt/graphql/execute.json/cinemas"
 
     async def get_movie_catalog(self) -> list[Movie]:
-        """Fetch the movie catalog asynchronously."""
-        url = f"{self.base_url}/getAllMovies"
-        async with self.session.get(url) as response:
-            response.raise_for_status()  # Raise for HTTP errors
-            allMovies_data = await response.json()
-            allMovies_data = allMovies_data["data"]["movieList"]["items"]
+        """Fetch the movies currently in theaters."""
+        async with self.session.get(f"{self.base_url}/getAllMovies") as response:
+            response.raise_for_status()
+            payload = await response.json()
 
-            # Filter (in-theater and unique)
-            catalog_data = filter(lambda m: m["intheaters"], allMovies_data)
-            unique_catalog_data = {
-                (movie["originaltitle"], movie["releasedate"]): movie
-                for movie in catalog_data
-            }.values()
-            catalog_data = list(unique_catalog_data)
+        items = payload["data"]["movieList"]["items"]
 
-            return [
-                Movie(
-                    uuid=movie["uuid"],
-                    originaltitle=movie["originaltitle"],
-                    releasedate=datetime.strptime(
-                        movie["releasedate"], "%Y-%m-%dT%H:%M"
-                    ),
-                    title=movie.get("title", None),
-                    classification=movie.get("classification", None),
-                    genre=movie.get("genre", None),
-                    format=movie.get("format", None),
-                    synopsis=movie.get("synopsis", {}).get("plaintext")
-                    if movie.get("synopsis")
-                    else None,
-                    director=movie.get("director", None),
-                    cast=movie.get("cast", None),
-                    highlightstartdate=datetime.strptime(
-                        movie["highlightstartdate"], "%Y-%m-%dT%H:%M"
-                    )
-                    if movie.get("highlightstartdate")
-                    else None,
-                    highlightenddate=datetime.strptime(
-                        movie["highlightenddate"], "%Y-%m-%dT%H:%M"
-                    )
-                    if movie.get("highlightenddate")
-                    else None,
-                    portraitimage=movie.get("portraitimages", {}).get("path")
-                    if movie.get("portraitimages")
-                    else None,
-                    landscapeimage=movie.get("landscapeimages", {}).get("path")
-                    if movie.get("landscapeimages")
-                    else None,
-                    trailer=movie.get("trailer", None),
-                    duration=movie.get("duration", None),
-                )
-                for movie in catalog_data
-            ]
+        # The catalog lists the same movie several times (e.g. per format)
+        unique = {
+            (item.get("originaltitle"), item.get("releasedate")): item
+            for item in items
+            if item.get("intheaters")
+        }
+
+        movies = []
+        for item in unique.values():
+            try:
+                movies.append(_parse_movie(item))
+            except (KeyError, TypeError, ValueError) as err:
+                _LOGGER.debug("Skipping unparsable movie %s: %r", item, err)
+        return movies
+
+
+def _parse_date(value: str | None) -> datetime | None:
+    """Parse a NOS date, if present."""
+    return datetime.strptime(value, NOS_DATE_FORMAT) if value else None
+
+
+def _nested(item: dict[str, Any], key: str, field: str) -> Any:
+    """Return item[key][field] when item[key] is a dict."""
+    value = item.get(key)
+    return value.get(field) if isinstance(value, dict) else None
+
+
+def _parse_movie(item: dict[str, Any]) -> Movie:
+    """Convert a NOS catalog item into a Movie."""
+    return Movie(
+        uuid=item["uuid"],
+        originaltitle=item["originaltitle"],
+        releasedate=datetime.strptime(item["releasedate"], NOS_DATE_FORMAT),
+        title=item.get("title"),
+        classification=item.get("classification"),
+        genre=item.get("genre"),
+        format=item.get("format"),
+        synopsis=_nested(item, "synopsis", "plaintext"),
+        director=item.get("director"),
+        cast=item.get("cast"),
+        highlightstartdate=_parse_date(item.get("highlightstartdate")),
+        highlightenddate=_parse_date(item.get("highlightenddate")),
+        portraitimage=_nested(item, "portraitimages", "path"),
+        landscapeimage=_nested(item, "landscapeimages", "path"),
+        trailer=item.get("trailer"),
+        duration=item.get("duration"),
+    )
 
 
 class MovieAPI:
     """Client to orchestrate the APIs."""
 
-    def __init__(
-        self, session: aiohttp.ClientSession, param1: str | None = None
-    ) -> None:
+    def __init__(self, session: aiohttp.ClientSession) -> None:
         """Initialize the orchestration client."""
-        self.param1 = param1
         self.cinema_client = _NOSCinemasClient(session)
         self.rt_client = _RottenTomatoesClient(session)
 
@@ -118,13 +121,7 @@ class _RottenTomatoesClient:
             hits = self._extract_hits(data)
             movie = self._find_matching_movie(hits, name, year)
             if not movie:
-                # Some movies have its premiere in the year before in Film Festival
-                # but have its theatrical release later depending on the region.
-                # It's worth it to try searching the previous year.
-                movie = self._find_matching_movie(hits, name, year - 1)
-
-            if not movie:
-                _LOGGER.warning("No movie found for %s (%s)", name, year)
+                _LOGGER.debug("No Rotten Tomatoes match for %s (%s)", name, year)
                 return None
 
             return self._format_movie_ratings(movie)
@@ -171,13 +168,33 @@ class _RottenTomatoesClient:
     def _find_matching_movie(
         hits: list[dict[str, Any]], name: str, year: int
     ) -> dict[str, Any] | None:
-        """Find a movie in the hits list that matches the given name and year."""
-        for movie in hits:
-            title = movie.get("title") or ""
-            if not title:
-                continue
-            if movie.get("releaseYear") == year and (title == name or title in name):
-                return movie
+        """Find the hit that best matches the given name and year.
+
+        Exact (normalized) title matches win over partial ones, and the release
+        year wins over the previous year: festival premieres are often listed a
+        year before their theatrical release in Portugal.
+        """
+        wanted = _normalize(name)
+        if not wanted:
+            return None
+
+        def exact(title: str) -> bool:
+            return title == wanted
+
+        def partial(title: str) -> bool:
+            # Whole words only, so "Up" doesn't match "Upgrade"
+            return f" {title} " in f" {wanted} "
+
+        for matches in (exact, partial):
+            for candidate_year in (year, year - 1):
+                for movie in hits:
+                    title = _normalize(movie.get("title") or "")
+                    if (
+                        title
+                        and movie.get("releaseYear") == candidate_year
+                        and matches(title)
+                    ):
+                        return movie
         return None
 
     @staticmethod
@@ -212,3 +229,10 @@ class _RottenTomatoesClient:
         if score is None:
             return None
         return "Upright" if score >= 60 else "Spilled"
+
+
+def _normalize(title: str) -> str:
+    """Lowercase, strip accents and punctuation for title comparison."""
+    decomposed = unicodedata.normalize("NFKD", title)
+    ascii_only = "".join(c for c in decomposed if not unicodedata.combining(c))
+    return " ".join(re.sub(r"[^\w]+", " ", ascii_only.casefold()).split())
