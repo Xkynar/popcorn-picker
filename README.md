@@ -122,6 +122,14 @@ ruff check . && ruff format --check .
 
 ---
 
+### Releasing
+
+1. Bump `version` in `custom_components/popcorn_picker/manifest.json`.
+2. Optionally add release notes as `.github/release-notes/vX.Y.Z.md` (otherwise they are generated from the merged PRs).
+3. Run the **Release** workflow from the Actions tab with the version number. It creates the tag and the GitHub release that HACS picks up.
+
+---
+
 ## Support
 For support, please open an issue or visit the [Home Assistant Community Forum](https://community.home-assistant.io/).
 
