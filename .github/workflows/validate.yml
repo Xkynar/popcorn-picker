@@ -26,5 +26,5 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # Not in the home-assistant/brands repo and no GitHub topics yet
-          ignore: brands topics
+          # Not in the home-assistant/brands repo yet
+          ignore: brands
