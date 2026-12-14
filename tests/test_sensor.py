@@ -1,68 +1,36 @@
 """Tests for the movie sensors."""
 
 from datetime import datetime
-from unittest.mock import AsyncMock, patch
 
 import aiohttp
+from homeassistant.const import STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from .conftest import DOMAIN, make_movie, pp
+from .conftest import make_movie
 
-RATINGS = {
-    "Movie A": pp.types.MovieRating(
-        criticsscore=91, criticsrating="Certified Fresh", audiencescore=85
-    ),
-    "Zero Movie": pp.types.MovieRating(
-        criticsscore=0, criticsrating="Rotten", audiencescore=0
-    ),
-}
+MOVIE_A = "sensor.nos_cinemas_movie_a"
+ZERO_MOVIE = "sensor.nos_cinemas_zero_movie"
 
 
 @pytest.fixture
-def fetch_movies():
-    """Mock the catalog and ratings APIs; return the catalog mock."""
-
-    async def fetch_movie_details(title, year):
-        return RATINGS.get(title)
-
-    with (
-        patch.object(
-            pp.api.MovieAPI,
-            "fetch_movies",
-            AsyncMock(
-                return_value=[
-                    make_movie("a", "Movie A", genre="Drama"),
-                    make_movie("z", "Zero Movie"),
-                ]
-            ),
-        ) as fetch,
-        patch.object(
-            pp.api.MovieAPI,
-            "fetch_movie_details",
-            AsyncMock(side_effect=fetch_movie_details),
-        ),
-    ):
-        yield fetch
-
-
-@pytest.fixture
-async def setup_entry(hass: HomeAssistant, fetch_movies) -> MockConfigEntry:
+async def setup_entry(
+    hass: HomeAssistant, config_entry: MockConfigEntry, mock_api
+) -> MockConfigEntry:
     """Set up the integration."""
-    entry = MockConfigEntry(domain=DOMAIN, data={pp.const.CONF_PARAM1: "x"})
-    entry.add_to_hass(hass)
-    assert await hass.config_entries.async_setup(entry.entry_id)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
-    return entry
+    return config_entry
 
 
-def _coordinator(hass: HomeAssistant, entry: MockConfigEntry):
-    return hass.data[DOMAIN][entry.entry_id]["coordinator"]
+async def _refresh(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
 
 
-def _sensor_entity_ids(hass: HomeAssistant, entry: MockConfigEntry) -> set[str]:
+def _entity_ids(hass: HomeAssistant, entry: MockConfigEntry) -> set[str]:
     return {
         e.entity_id
         for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
@@ -71,76 +39,111 @@ def _sensor_entity_ids(hass: HomeAssistant, entry: MockConfigEntry) -> set[str]:
 
 async def test_sensors_created(hass: HomeAssistant, setup_entry) -> None:
     """One sensor per movie, with the critics score as state."""
-    state = hass.states.get("sensor.movie_a")
+    state = hass.states.get(MOVIE_A)
     assert state.state == "91"
+    assert state.name == "NOS Cinemas Movie A"
     assert state.attributes["title"] == "Movie A"
     assert state.attributes["genre"] == "Drama"
     assert state.attributes["criticsrating"] == "Certified Fresh"
     assert state.attributes["audiencescore"] == 85
     assert state.attributes["audiencerating"] == "?"
     assert state.attributes["releasedate"] == "01-01-2026"
+    assert state.attributes["enddate"] == "?"
     assert state.attributes["synopsis"] == "?"
+    assert state.attributes["url"] == "https://www.rottentomatoes.com/m/movie_a"
 
-    entry = er.async_get(hass).async_get("sensor.movie_a")
-    assert entry.unique_id == "a"
-    assert entry.device_id is not None
+    entity = er.async_get(hass).async_get(MOVIE_A)
+    assert entity.unique_id == "a"
+    device = dr.async_get(hass).async_get(entity.device_id)
+    assert device.name == "NOS Cinemas"
+    assert device.entry_type is dr.DeviceEntryType.SERVICE
 
 
 async def test_zero_score_is_not_unknown(hass: HomeAssistant, setup_entry) -> None:
     """A score of 0 is shown as 0, not as unknown."""
-    state = hass.states.get("sensor.zero_movie")
+    state = hass.states.get(ZERO_MOVIE)
     assert state.state == "0"
     assert state.attributes["criticsscore"] == 0
     assert state.attributes["audiencescore"] == 0
 
 
-async def test_failed_refresh_keeps_sensors(
-    hass: HomeAssistant, setup_entry, fetch_movies
+async def test_failed_catalog_refresh_keeps_sensors(
+    hass: HomeAssistant, setup_entry, mock_api
 ) -> None:
-    """A transient catalog failure doesn't remove any sensors."""
-    before = _sensor_entity_ids(hass, setup_entry)
+    """A catalog failure makes sensors unavailable without removing them."""
+    fetch_movies, _ = mock_api
+    before = _entity_ids(hass, setup_entry)
     fetch_movies.side_effect = aiohttp.ClientError("down")
 
-    await _coordinator(hass, setup_entry).async_refresh()
-    await hass.async_block_till_done()
+    await _refresh(hass, setup_entry)
+    assert _entity_ids(hass, setup_entry) == before
+    assert hass.states.get(MOVIE_A).state == "unavailable"
 
-    assert _sensor_entity_ids(hass, setup_entry) == before
-    assert hass.states.get("sensor.movie_a").state == "91"
+    fetch_movies.side_effect = None
+    await _refresh(hass, setup_entry)
+    assert hass.states.get(MOVIE_A).state == "91"
+
+
+async def test_failed_rating_keeps_last_rating(
+    hass: HomeAssistant, setup_entry, mock_api
+) -> None:
+    """A Rotten Tomatoes failure keeps the last known rating."""
+    _, fetch_details = mock_api
+    fetch_details.side_effect = None
+    fetch_details.return_value = None
+
+    await _refresh(hass, setup_entry)
+
+    assert hass.states.get(MOVIE_A).state == "91"
+
+
+async def test_ratings_fetched_once_per_movie(
+    hass: HomeAssistant, setup_entry, mock_api
+) -> None:
+    """Each update fetches each movie's rating once."""
+    _, fetch_details = mock_api
+    assert sorted(c.args for c in fetch_details.call_args_list) == [
+        ("Movie A", 2026),
+        ("Zero Movie", 2026),
+    ]
 
 
 async def test_catalog_changes_add_and_remove_sensors(
-    hass: HomeAssistant, setup_entry, fetch_movies
+    hass: HomeAssistant, setup_entry, mock_api
 ) -> None:
     """Movies leaving theaters are removed, new ones are added."""
+    fetch_movies, _ = mock_api
     fetch_movies.return_value = [
         make_movie("a", "Movie A"),
         make_movie("n", "New Movie"),
     ]
 
-    await _coordinator(hass, setup_entry).async_refresh()
-    await hass.async_block_till_done()
+    await _refresh(hass, setup_entry)
 
-    assert _sensor_entity_ids(hass, setup_entry) == {
-        "sensor.movie_a",
-        "sensor.new_movie",
-    }
-    assert hass.states.get("sensor.zero_movie") is None
-    assert hass.states.get("sensor.new_movie").state == "unknown"
+    assert _entity_ids(hass, setup_entry) == {MOVIE_A, "sensor.nos_cinemas_new_movie"}
+    assert hass.states.get(ZERO_MOVIE) is None
+    assert hass.states.get("sensor.nos_cinemas_new_movie").state == STATE_UNKNOWN
+
+    # A movie coming back to theaters gets its sensor back
+    fetch_movies.return_value = [make_movie("z", "Zero Movie")]
+    await _refresh(hass, setup_entry)
+    assert _entity_ids(hass, setup_entry) == {ZERO_MOVIE}
+    assert hass.states.get(ZERO_MOVIE).state == "0"
 
 
 async def test_catalog_changes_update_existing_sensors(
-    hass: HomeAssistant, setup_entry, fetch_movies
+    hass: HomeAssistant, setup_entry, mock_api
 ) -> None:
     """Catalog data such as the end date is refreshed on existing sensors."""
+    fetch_movies, _ = mock_api
     fetch_movies.return_value = [
         make_movie("a", "Movie A", highlightenddate=datetime(2026, 2, 1)),
         make_movie("z", "Zero Movie"),
     ]
 
-    await _coordinator(hass, setup_entry).async_refresh()
-    await hass.async_block_till_done()
+    await _refresh(hass, setup_entry)
 
-    state = hass.states.get("sensor.movie_a")
+    state = hass.states.get(MOVIE_A)
     assert state.attributes["enddate"] == "01-02-2026"
     assert state.state == "91"
 
@@ -149,18 +152,12 @@ async def test_renaming_entity_id(
     hass: HomeAssistant, setup_entry, caplog: pytest.LogCaptureFixture
 ) -> None:
     """Changing a sensor's entity ID works and doesn't duplicate it."""
-    er.async_get(hass).async_update_entity(
-        "sensor.movie_a", new_entity_id="sensor.my_movie"
-    )
+    er.async_get(hass).async_update_entity(MOVIE_A, new_entity_id="sensor.my_movie")
     await hass.async_block_till_done()
 
     assert hass.states.get("sensor.my_movie").state == "91"
-    assert hass.states.get("sensor.movie_a") is None
-    assert "Error" not in caplog.text
+    assert hass.states.get(MOVIE_A) is None
 
-    await _coordinator(hass, setup_entry).async_refresh()
-    await hass.async_block_till_done()
-    assert _sensor_entity_ids(hass, setup_entry) == {
-        "sensor.my_movie",
-        "sensor.zero_movie",
-    }
+    await _refresh(hass, setup_entry)
+    assert _entity_ids(hass, setup_entry) == {"sensor.my_movie", ZERO_MOVIE}
+    assert "Error" not in caplog.text

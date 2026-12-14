@@ -6,16 +6,33 @@ This custom integration provides information about current in-theater movies (cu
 
 ## Installation
 
-1. Copy the integration files to your `custom_components` directory.
+### HACS (recommended)
+1. In HACS, open the menu (⋮) → **Custom repositories**.
+2. Add `https://github.com/Xkynar/popcorn-picker` with type **Integration**.
+3. Install **Popcorn Picker** and restart Home Assistant.
+
+### Manual
+1. Copy `custom_components/popcorn_picker` into your Home Assistant `custom_components` directory.
 2. Restart Home Assistant.
+
+Requires Home Assistant 2025.2 or newer.
 
 ---
 
 ## Configuration
 
-Add the integration via the **Integrations** page in Home Assistant.
+Go to **Settings → Devices & services → Add integration** and pick **Popcorn Picker**. There is nothing to fill in.
 
-This will create entities for each movie, which you can then use in your Lovelace dashboard.
+This creates a **NOS Cinemas** device with one sensor per movie currently in theaters. The sensor's state is the Rotten Tomatoes critics score, and its attributes hold the movie details (title, dates, genre, poster, synopsis, scores, …). Data is refreshed once a day; movies that leave theaters are removed automatically.
+
+### Upgrading from 1.x
+
+Version 2.0 renames the integration's domain from `popcorn-picker` to `popcorn_picker` (Home Assistant doesn't allow hyphens in domains). After updating:
+
+1. Remove the old **Popcorn Picker** entry from **Devices & services** (and delete `custom_components/popcorn-picker` if you installed manually).
+2. Restart Home Assistant and add the integration again.
+
+Sensor entity IDs now start with `sensor.nos_cinemas_`. The dashboard example below filters by device, so it keeps working.
 
 ---
 

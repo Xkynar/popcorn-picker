@@ -11,13 +11,19 @@
           "classification": "M/12",
           "genre": "Ficção Científica",
           "format": "IMAX",
-          "synopsis": {"plaintext": "Paul returns."},
+          "synopsis": {
+            "plaintext": "Paul returns."
+          },
           "director": "Denis Villeneuve",
           "cast": "Timothée Chalamet, Zendaya",
           "highlightstartdate": "2026-12-17T00:00",
           "highlightenddate": "2027-01-14T00:00",
-          "portraitimages": {"path": "/content/dam/dune-portrait.jpg"},
-          "landscapeimages": {"path": "/content/dam/dune-landscape.jpg"},
+          "portraitimages": {
+            "path": "/content/dam/dune-portrait.jpg"
+          },
+          "landscapeimages": {
+            "path": "/content/dam/dune-landscape.jpg"
+          },
           "trailer": "https://youtube.com/watch?v=dune",
           "duration": "166"
         },
@@ -40,6 +46,17 @@
           "originaltitle": "Old Movie",
           "releasedate": "2020-01-01T00:00",
           "intheaters": false
+        },
+        {
+          "uuid": "broken-1",
+          "originaltitle": "Broken Date",
+          "releasedate": "soon",
+          "intheaters": true
+        },
+        {
+          "uuid": "no-flag",
+          "originaltitle": "No Flag",
+          "releasedate": "2026-01-01T00:00"
         }
       ]
     }

@@ -8,21 +8,30 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import pytest
 
-from .conftest import NOS_URL, RT_URL, pp
+from custom_components.popcorn_picker.api import (
+    MovieAPI,
+    _normalize,
+    _RottenTomatoesClient,
+)
+from custom_components.popcorn_picker.models import MovieRating
+
+from .conftest import NOS_URL, RT_URL, load_fixture
 
 
 @pytest.fixture
-def movie_api(hass: HomeAssistant, aioclient_mock):
+def movie_api(hass: HomeAssistant, aioclient_mock) -> MovieAPI:
     """Return a MovieAPI using the mocked HTTP session."""
-    return pp.api.MovieAPI(async_get_clientsession(hass))
+    return MovieAPI(async_get_clientsession(hass))
 
 
 async def test_catalog_filters_and_parses(movie_api, aioclient_mock, nos_payload):
-    """Only in-theater movies are returned, de-duplicated and parsed."""
+    """Only valid in-theater movies are returned, de-duplicated and parsed."""
     aioclient_mock.get(NOS_URL, json=nos_payload)
 
     movies = {m.originaltitle: m for m in await movie_api.fetch_movies()}
 
+    # "Old Movie" isn't in theaters, "No Flag" has no flag, "Broken Date" can't
+    # be parsed and must not break the rest of the catalog.
     assert set(movies) == {"Dune: Part Three", "Zero Hero"}
     dune = movies["Dune: Part Three"]
     # Duplicates (same title and release date) are collapsed into one movie
@@ -48,6 +57,7 @@ async def test_catalog_parses_optional_fields(movie_api, aioclient_mock, nos_pay
     assert dune.synopsis == "Paul returns."
     assert dune.portraitimage == "/content/dam/dune-portrait.jpg"
     assert dune.landscapeimage == "/content/dam/dune-landscape.jpg"
+    assert dune.highlightstartdate == datetime(2026, 12, 17)
     assert dune.highlightenddate == datetime(2027, 1, 14)
     assert dune.duration == "166"
 
@@ -60,13 +70,21 @@ async def test_catalog_http_error_raises(movie_api, aioclient_mock):
         await movie_api.fetch_movies()
 
 
+async def test_catalog_unexpected_payload_raises(movie_api, aioclient_mock):
+    """A catalog without the expected structure is an error."""
+    aioclient_mock.get(NOS_URL, json={"data": None})
+
+    with pytest.raises(TypeError):
+        await movie_api.fetch_movies()
+
+
 async def test_rating_exact_match(movie_api, aioclient_mock, rt_payload):
     """A matching movie returns its scores and labels."""
     aioclient_mock.post(RT_URL, json=rt_payload)
 
     rating = await movie_api.fetch_movie_details("Dune: Part Three", 2026)
 
-    assert rating == pp.types.MovieRating(
+    assert rating == MovieRating(
         criticsrating="Certified Fresh",
         criticsscore=92,
         audiencerating="Upright",
@@ -90,26 +108,6 @@ async def test_rating_score_zero_and_missing(movie_api, aioclient_mock, rt_paylo
     assert rating.audiencerating is None
 
 
-async def test_rating_falls_back_to_previous_year(
-    movie_api, aioclient_mock, rt_payload
-):
-    """Festival premieres listed a year earlier are still found."""
-    aioclient_mock.post(RT_URL, json=rt_payload)
-
-    rating = await movie_api.fetch_movie_details("Festival Darling", 2026)
-
-    assert rating.criticsscore == 59
-    assert rating.criticsrating == "Rotten"
-    assert rating.audiencerating == "Upright"
-
-
-async def test_rating_no_match(movie_api, aioclient_mock, rt_payload):
-    """No result is returned when nothing matches, even with empty-title hits."""
-    aioclient_mock.post(RT_URL, json=rt_payload)
-
-    assert await movie_api.fetch_movie_details("Unknown Film", 2026) is None
-
-
 async def test_rating_http_error_returns_none(movie_api, aioclient_mock):
     """HTTP errors while fetching ratings are logged, not raised."""
     aioclient_mock.post(RT_URL, status=HTTPStatus.TOO_MANY_REQUESTS)
@@ -118,10 +116,47 @@ async def test_rating_http_error_returns_none(movie_api, aioclient_mock):
 
 
 async def test_rating_unexpected_payload_returns_none(movie_api, aioclient_mock):
-    """A malformed payload doesn't break the sensor update."""
+    """A malformed payload doesn't break the update."""
     aioclient_mock.post(RT_URL, json={"results": "nope"})
 
     assert await movie_api.fetch_movie_details("Dune: Part Three", 2026) is None
+
+
+def _hits() -> list[dict]:
+    return load_fixture("rt_search.json")["results"][1]["hits"]
+
+
+@pytest.mark.parametrize(
+    ("name", "year", "vanity"),
+    [
+        # Exact match, ignoring case, accents and punctuation
+        ("Dune: Part Three", 2026, "dune_part_three"),
+        ("dune part three", 2026, "dune_part_three"),
+        ("Amelie", 2026, "amelie"),
+        # Festival premieres are listed the year before
+        ("Festival Darling", 2026, "festival_darling"),
+        # The exact title wins over a shorter, partial one
+        ("Avatar: Fire and Ash", 2026, "avatar_fire_and_ash"),
+        # A partial match on whole words is still accepted
+        ("Avatar (Dobrado)", 2026, "avatar_partial"),
+        # No match: wrong year, partial words, empty titles
+        ("Dune: Part Three", 2024, None),
+        ("Up", 2026, None),
+        ("Unknown Film", 2026, None),
+        ("", 2026, None),
+    ],
+)
+def test_find_matching_movie(name, year, vanity):
+    """Titles are matched strictly enough to avoid false positives."""
+    movie = _RottenTomatoesClient._find_matching_movie(_hits(), name, year)
+    assert (movie or {}).get("vanity") == vanity
+
+
+def test_normalize():
+    """Titles are normalized for comparison."""
+    assert (
+        _normalize("  Amélie: O Fabuloso   Destino!  ") == "amelie o fabuloso destino"
+    )
 
 
 @pytest.mark.parametrize(
@@ -136,8 +171,7 @@ async def test_rating_unexpected_payload_returns_none(movie_api, aioclient_mock)
 )
 def test_critics_rating(score, certified, expected):
     """Critics labels follow the Rotten Tomatoes thresholds."""
-    client = pp.api._RottenTomatoesClient
-    assert client._get_critics_rating(score, certified) == expected
+    assert _RottenTomatoesClient._get_critics_rating(score, certified) == expected
 
 
 @pytest.mark.parametrize(
@@ -145,5 +179,4 @@ def test_critics_rating(score, certified, expected):
 )
 def test_audience_rating(score, expected):
     """Audience labels follow the Rotten Tomatoes thresholds."""
-    client = pp.api._RottenTomatoesClient
-    assert client._get_audience_rating(score) == expected
+    assert _RottenTomatoesClient._get_audience_rating(score) == expected

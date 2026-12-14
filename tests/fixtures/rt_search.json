@@ -1,27 +1,81 @@
 {
   "results": [
-    {"index": "other_index", "hits": [{"title": "Dune: Part Three", "releaseYear": 2026}]},
+    {
+      "index": "other_index",
+      "hits": [
+        {
+          "title": "Dune: Part Three",
+          "releaseYear": 2026
+        }
+      ]
+    },
     {
       "index": "content_rt",
       "hits": [
-        {"title": "", "releaseYear": 2026, "vanity": "empty_title"},
+        {
+          "title": "",
+          "releaseYear": 2026,
+          "vanity": "empty_title"
+        },
         {
           "title": "Dune: Part Three",
           "releaseYear": 2026,
           "vanity": "dune_part_three",
-          "rottenTomatoes": {"criticsScore": 92, "audienceScore": 88, "certifiedFresh": true}
+          "rottenTomatoes": {
+            "criticsScore": 92,
+            "audienceScore": 88,
+            "certifiedFresh": true
+          }
         },
         {
           "title": "Zero Hero",
           "releaseYear": 2026,
           "vanity": "zero_hero",
-          "rottenTomatoes": {"criticsScore": 0}
+          "rottenTomatoes": {
+            "criticsScore": 0
+          }
         },
         {
           "title": "Festival Darling",
           "releaseYear": 2025,
           "vanity": "festival_darling",
-          "rottenTomatoes": {"criticsScore": 59, "audienceScore": 60, "certifiedFresh": false}
+          "rottenTomatoes": {
+            "criticsScore": 59,
+            "audienceScore": 60,
+            "certifiedFresh": false
+          }
+        },
+        {
+          "title": "Upgrade",
+          "releaseYear": 2026,
+          "vanity": "upgrade",
+          "rottenTomatoes": {
+            "criticsScore": 88
+          }
+        },
+        {
+          "title": "Avatar",
+          "releaseYear": 2026,
+          "vanity": "avatar_partial",
+          "rottenTomatoes": {
+            "criticsScore": 10
+          }
+        },
+        {
+          "title": "Avatar: Fire and Ash",
+          "releaseYear": 2026,
+          "vanity": "avatar_fire_and_ash",
+          "rottenTomatoes": {
+            "criticsScore": 70
+          }
+        },
+        {
+          "title": "Amélie",
+          "releaseYear": 2026,
+          "vanity": "amelie",
+          "rottenTomatoes": {
+            "criticsScore": 89
+          }
         }
       ]
     }
