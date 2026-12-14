@@ -25,6 +25,10 @@ Go to **Settings → Devices & services → Add integration** and pick **Popcorn
 
 This creates a **NOS Cinemas** device with one sensor per movie currently in theaters. The sensor's state is the Rotten Tomatoes critics score, and its attributes hold the movie details (title, dates, genre, poster, synopsis, scores, …). Data is refreshed once a day; movies that leave theaters are removed automatically.
 
+### Troubleshooting
+
+If movies or ratings look wrong, open the integration in **Devices & services**, choose **Download diagnostics** from its menu, and attach the file to an issue. It lists every movie, its rating, and the last error from the cinema catalog.
+
 ### Upgrading from 1.x
 
 Version 2.0 renames the integration's domain from `popcorn-picker` to `popcorn_picker` (Home Assistant doesn't allow hyphens in domains). After updating:
