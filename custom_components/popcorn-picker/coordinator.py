@@ -5,11 +5,12 @@ import logging
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import MovieAPI
 from .const import CATALOG_UPDATE_INTERVAL, DOMAIN
-from .types import Movie, PPConfigEntry, PPConfig
+from .types import Movie, PPConfig, PPConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -21,7 +22,7 @@ class MovieSensorCoordinator(DataUpdateCoordinator[list[Movie]]):
         """Initialize the coordinator."""
         self.entry = entry
         self.cfg: PPConfig = entry.runtime_data
-        self.api = MovieAPI(self.cfg.param1)
+        self.api = MovieAPI(async_get_clientsession(hass), self.cfg.param1)
         self.device_id = None
         self.device_info = None
         super().__init__(
@@ -32,6 +33,7 @@ class MovieSensorCoordinator(DataUpdateCoordinator[list[Movie]]):
         )
 
     async def _async_setup(self) -> None:
+        """Register the cinema device."""
         # Create a device registry entry for "NOS Cinemas"
         device_registry = dr.async_get(self.hass)
         self.device_info = {
@@ -49,6 +51,7 @@ class MovieSensorCoordinator(DataUpdateCoordinator[list[Movie]]):
         """Fetch the latest movie list."""
         try:
             return await self.api.fetch_movies()
-        except Exception as e:
-            _LOGGER.error("Error fetching movies", extra={"error": e})
-            return []
+        except Exception as err:
+            # Raising keeps the last known data (and the existing entities)
+            # instead of wiping every movie on a transient failure.
+            raise UpdateFailed(f"Error fetching movies: {err}") from err

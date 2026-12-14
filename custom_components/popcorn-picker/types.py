@@ -1,10 +1,9 @@
 """The Popcorn Picker data types."""
 
-from typing import Optional
 from datetime import datetime
-from pydantic import BaseModel
 
 from homeassistant.config_entries import ConfigEntry
+from pydantic import BaseModel
 
 
 class Movie(BaseModel):
