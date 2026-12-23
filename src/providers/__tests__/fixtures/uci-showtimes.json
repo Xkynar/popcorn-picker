@@ -1,0 +1,1315 @@
+{
+ "businessDate": "2026-12-15",
+ "showtimes": [
+  {
+   "id": "075-84082",
+   "schedule": {
+    "businessDate": "2026-12-15",
+    "startsAt": "2026-12-15T16:10:00+00:00",
+    "endsAt": "2026-12-15T18:32:00+00:00",
+    "filmStartsAt": "2026-12-15T16:30:00+00:00",
+    "filmEndsAt": "2026-12-15T18:32:00+00:00",
+    "inSeatItemDelivery": null
+   },
+   "isSoldOut": false,
+   "seatLayoutId": "075-13-27",
+   "filmId": "HO00003995",
+   "siteId": "075",
+   "screenId": "075-13",
+   "areaCategories": [
+    {
+     "areaCategoryId": "075-0000000003",
+     "isAllocatedSeating": true
+    },
+    {
+     "areaCategoryId": "075-0000000004",
+     "isAllocatedSeating": true
+    }
+   ],
+   "attributeIds": [],
+   "isAllocatedSeating": true,
+   "requires3dGlasses": false,
+   "eventId": null,
+   "restrictions": [],
+   "filmAdvanceBookingRuleId": null
+  },
+  {
+   "id": "075-84059",
+   "schedule": {
+    "businessDate": "2026-12-15",
+    "startsAt": "2026-12-15T16:20:00+00:00",
+    "endsAt": "2026-12-15T18:06:00+00:00",
+    "filmStartsAt": "2026-12-15T16:40:00+00:00",
+    "filmEndsAt": "2026-12-15T18:06:00+00:00",
+    "inSeatItemDelivery": null
+   },
+   "isSoldOut": false,
+   "seatLayoutId": "075-8-16",
+   "filmId": "HO00003984",
+   "siteId": "075",
+   "screenId": "075-8",
+   "areaCategories": [
+    {
+     "areaCategoryId": "075-0000000003",
+     "isAllocatedSeating": true
+    }
+   ],
+   "attributeIds": [
+    "0000000082"
+   ],
+   "isAllocatedSeating": true,
+   "requires3dGlasses": false,
+   "eventId": null,
+   "restrictions": [],
+   "filmAdvanceBookingRuleId": null
+  },
+  {
+   "id": "075-84100",
+   "schedule": {
+    "businessDate": "2026-12-15",
+    "startsAt": "2026-12-15T16:50:00+00:00",
+    "endsAt": "2026-12-15T19:48:00+00:00",
+    "filmStartsAt": "2026-12-15T17:10:00+00:00",
+    "filmEndsAt": "2026-12-15T19:48:00+00:00",
+    "inSeatItemDelivery": null
+   },
+   "isSoldOut": false,
+   "seatLayoutId": "075-15-49",
+   "filmId": "HO00003891",
+   "siteId": "075",
+   "screenId": "075-15",
+   "areaCategories": [
+    {
+     "areaCategoryId": "075-0000000003",
+     "isAllocatedSeating": true
+    },
+    {
+     "areaCategoryId": "075-0000000004",
+     "isAllocatedSeating": true
+    }
+   ],
+   "attributeIds": [
+    "0000000108"
+   ],
+   "isAllocatedSeating": true,
+   "requires3dGlasses": false,
+   "eventId": null,
+   "restrictions": [],
+   "filmAdvanceBookingRuleId": null
+  },
+  {
+   "id": "075-84079",
+   "schedule": {
+    "businessDate": "2026-12-15",
+    "startsAt": "2026-12-15T18:00:00+00:00",
+    "endsAt": "2026-12-15T20:58:00+00:00",
+    "filmStartsAt": "2026-12-15T18:20:00+00:00",
+    "filmEndsAt": "2026-12-15T20:58:00+00:00",
+    "inSeatItemDelivery": null
+   },
+   "isSoldOut": false,
+   "seatLayoutId": "075-12-25",
+   "filmId": "HO00003891",
+   "siteId": "075",
+   "screenId": "075-12",
+   "areaCategories": [
+    {
+     "areaCategoryId": "075-0000000003",
+     "isAllocatedSeating": true
+    }
+   ],
+   "attributeIds": [],
+   "isAllocatedSeating": true,
+   "requires3dGlasses": false,
+   "eventId": null,
+   "restrictions": [],
+   "filmAdvanceBookingRuleId": null
+  },
+  {
+   "id": "075-84060",
+   "schedule": {
+    "businessDate": "2026-12-15",
+    "startsAt": "2026-12-15T18:50:00+00:00",
+    "endsAt": "2026-12-15T20:36:00+00:00",
+    "filmStartsAt": "2026-12-15T19:10:00+00:00",
+    "filmEndsAt": "2026-12-15T20:36:00+00:00",
+    "inSeatItemDelivery": null
+   },
+   "isSoldOut": false,
+   "seatLayoutId": "075-8-16",
+   "filmId": "HO00003984",
+   "siteId": "075",
+   "screenId": "075-8",
+   "areaCategories": [
+    {
+     "areaCategoryId": "075-0000000003",
+     "isAllocatedSeating": true
+    }
+   ],
+   "attributeIds": [
+    "0000000082"
+   ],
+   "isAllocatedSeating": true,
+   "requires3dGlasses": false,
+   "eventId": null,
+   "restrictions": [],
+   "filmAdvanceBookingRuleId": null
+  },
+  {
+   "id": "075-84093",
+   "schedule": {
+    "businessDate": "2026-12-15",
+    "startsAt": "2026-12-15T19:00:00+00:00",
+    "endsAt": "2026-12-15T21:22:00+00:00",
+    "filmStartsAt": "2026-12-15T19:20:00+00:00",
+    "filmEndsAt": "2026-12-15T21:22:00+00:00",
+    "inSeatItemDelivery": null
+   },
+   "isSoldOut": false,
+   "seatLayoutId": "075-13-27",
+   "filmId": "HO00003995",
+   "siteId": "075",
+   "screenId": "075-13",
+   "areaCategories": [
+    {
+     "areaCategoryId": "075-0000000003",
+     "isAllocatedSeating": true
+    },
+    {
+     "areaCategoryId": "075-0000000004",
+     "isAllocatedSeating": true
+    }
+   ],
+   "attributeIds": [],
+   "isAllocatedSeating": true,
+   "requires3dGlasses": false,
+   "eventId": null,
+   "restrictions": [],
+   "filmAdvanceBookingRuleId": null
+  },
+  {
+   "id": "075-76792",
+   "schedule": {
+    "businessDate": "2026-12-15",
+    "startsAt": "2026-12-15T21:15:00+00:00",
+    "endsAt": "2026-12-16T00:05:00+00:00",
+    "filmStartsAt": "2026-12-15T21:35:00+00:00",
+    "filmEndsAt": "2026-12-16T00:05:00+00:00",
+    "inSeatItemDelivery": null
+   },
+   "isSoldOut": false,
+   "seatLayoutId": "075-15-49",
+   "filmId": "HO00003687",
+   "siteId": "075",
+   "screenId": "075-15",
+   "areaCategories": [
+    {
+     "areaCategoryId": "075-0000000003",
+     "isAllocatedSeating": true
+    },
+    {
+     "areaCategoryId": "075-0000000004",
+     "isAllocatedSeating": true
+    }
+   ],
+   "attributeIds": [
+    "0000000108"
+   ],
+   "isAllocatedSeating": true,
+   "requires3dGlasses": false,
+   "eventId": null,
+   "restrictions": [
+    "FilmAdvanceBookingRule"
+   ],
+   "filmAdvanceBookingRuleId": "075-269-HO00003687"
+  },
+  {
+   "id": "075-84101",
+   "schedule": {
+    "businessDate": "2026-12-15",
+    "startsAt": "2026-12-15T21:35:00+00:00",
+    "endsAt": "2026-12-16T00:33:00+00:00",
+    "filmStartsAt": "2026-12-15T21:55:00+00:00",
+    "filmEndsAt": "2026-12-16T00:33:00+00:00",
+    "inSeatItemDelivery": null
+   },
+   "isSoldOut": false,
+   "seatLayoutId": "075-12-25",
+   "filmId": "HO00003891",
+   "siteId": "075",
+   "screenId": "075-12",
+   "areaCategories": [
+    {
+     "areaCategoryId": "075-0000000003",
+     "isAllocatedSeating": true
+    }
+   ],
+   "attributeIds": [],
+   "isAllocatedSeating": true,
+   "requires3dGlasses": false,
+   "eventId": null,
+   "restrictions": [],
+   "filmAdvanceBookingRuleId": null
+  },
+  {
+   "id": "075-84094",
+   "schedule": {
+    "businessDate": "2026-12-15",
+    "startsAt": "2026-12-15T21:50:00+00:00",
+    "endsAt": "2026-12-16T00:12:00+00:00",
+    "filmStartsAt": "2026-12-15T22:10:00+00:00",
+    "filmEndsAt": "2026-12-16T00:12:00+00:00",
+    "inSeatItemDelivery": null
+   },
+   "isSoldOut": false,
+   "seatLayoutId": "075-13-27",
+   "filmId": "HO00003995",
+   "siteId": "075",
+   "screenId": "075-13",
+   "areaCategories": [
+    {
+     "areaCategoryId": "075-0000000003",
+     "isAllocatedSeating": true
+    },
+    {
+     "areaCategoryId": "075-0000000004",
+     "isAllocatedSeating": true
+    }
+   ],
+   "attributeIds": [],
+   "isAllocatedSeating": true,
+   "requires3dGlasses": false,
+   "eventId": null,
+   "restrictions": [],
+   "filmAdvanceBookingRuleId": null
+  }
+ ],
+ "relatedData": {
+  "sites": [
+   {
+    "id": "075",
+    "name": {
+     "text": "UCI Arrábida 20.",
+     "translations": []
+    },
+    "location": {
+     "latitude": 41.1412,
+     "longitude": -8.6367
+    },
+    "contactDetails": {
+     "phoneNumbers": [],
+     "email": "",
+     "address": {
+      "line1": "Praceta de Henrique Moreira",
+      "line2": "244, 4400-346",
+      "city": "Vila Nova de Gaia, Portugal"
+     }
+    },
+    "ianaTimeZoneName": "Europe/London"
+   }
+  ],
+  "films": [
+   {
+    "id": "HO00003687",
+    "title": {
+     "text": "Dune Duna Parte Três",
+     "translations": []
+    },
+    "synopsis": {
+     "text": "Realizado por Denis Villeneuve com o argumento de Villeneuve e Brian K. Vaughan, Dune Duna Parte Três é baseado no romance \"O Messias de Duna\" de Frank Herbert e entrega o final épico da triologia de Villeneuve. O filme conta com Timothée Chalamet, Zendaya, Jason Momoa, Florence Pugh, Rebecca Ferguson, Isaach De Bankolé, com Charlotte Rampling, Anya Taylor-Joy, Robert Pattinson, Javier Bardem, Nakoa-Wolf Momoa e Ida Brooke.\r\nFalado em inglês com legendas em português.",
+     "translations": []
+    },
+    "shortSynopsis": {
+     "text": "Realizado por Denis Villeneuve com o argumento de Villeneuve e Brian K. Vaughan, Dune Duna Parte Três é baseado no romance \"O Messias de Duna\" de Frank Herbert.",
+     "translations": []
+    },
+    "censorRatingId": "0000000012",
+    "censorRatingNote": null,
+    "releaseDate": "2026-12-17",
+    "runtimeInMinutes": 150,
+    "trailerUrl": null,
+    "displayPriority": 50,
+    "castAndCrew": [
+     {
+      "castAndCrewMemberId": "0000000082",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000000263",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000000353",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000000414",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000000698",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000001181",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000001411",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000001882",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000002265",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000003279",
+      "roles": [
+       "Director",
+       "Producer"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000003280",
+      "roles": [
+       "Producer"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000003281",
+      "roles": [
+       "Producer"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000003282",
+      "roles": [
+       "Producer"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000005645",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "HO00003258",
+      "roles": [
+       "Producer"
+      ]
+     }
+    ],
+    "genreIds": [
+     "0000000001",
+     "0000000009",
+     "0000000032"
+    ],
+    "externalIds": {
+     "moviexchangeReleaseId": "3f1b2a21-a547-469a-bf6c-be9a13a1fdfa",
+     "corporateId": null
+    },
+    "hopk": "HO00003687",
+    "hoCode": "A000006706",
+    "eventId": null,
+    "distributorName": "Cinemundo"
+   },
+   {
+    "id": "HO00003891",
+    "title": {
+     "text": "The Hunger Games: Amanhecer Na Ceifa",
+     "translations": []
+    },
+    "synopsis": {
+     "text": "Quando foi condenado a perder tudo o que ama, o que lhe resta para lutar? Ao amanhecer do quinquagésimo dia dos Jogos da Fome, o medo apodera-se dos distritos de Panem. Este ano, em homenagem ao Massacre Quaternário, o dobro dos tributos será retirado das suas casas. De regresso ao Distrito 12, Haymitch Abernathy tenta não pensar muito nas suas hipóteses. Tudo o que ele quer é passar o dia e estar com a rapariga que ama. Quando o nome de Haymitch é chamado, ele sente que todos os seus sonhos foram destruídos. É arrancado à sua família e ao seu amor, transportado para a Capital com os outros três tributos do Distrito 12: uma jovem amiga que é quase uma irmã para ele, um apostador compulsivo e a rapariga mais arrogante da cidade. Com o início dos Jogos da Fome, Haymitch compreende que foi condenado ao fracasso. Mas há algo nele que quer lutar... e fazer com que essa luta resplandeça muito para além da arena mortal.\r\nFalado em inglês com legendas em português.",
+     "translations": []
+    },
+    "shortSynopsis": {
+     "text": "No 50.º ano dos Jogos da Fome, o Segundo Quarter Quell leva o dobro de tributos. Haymitch Abernathy é escolhido, separado de quem ama, e decide lutar para além da arena.",
+     "translations": []
+    },
+    "censorRatingId": "0000000012",
+    "censorRatingNote": null,
+    "releaseDate": "2026-11-19",
+    "runtimeInMinutes": 158,
+    "trailerUrl": "https://www.youtube.com/watch?v=0x0wH_B1X7k",
+    "displayPriority": 1,
+    "castAndCrew": [
+     {
+      "castAndCrewMemberId": "0000000006",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000000163",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000002183",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000002796",
+      "roles": [
+       "Director",
+       "Producer"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000002797",
+      "roles": [
+       "Producer"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000002798",
+      "roles": [
+       "Producer"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000009268",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "HO00002717",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "HO00004367",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "HO00004453",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "HO00006578",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "HO00006582",
+      "roles": [
+       "Producer"
+      ]
+     }
+    ],
+    "genreIds": [
+     "0000000001",
+     "0000000009",
+     "0000000021"
+    ],
+    "externalIds": {
+     "moviexchangeReleaseId": "ed04f933-2a8b-438b-814f-428284ad708f",
+     "corporateId": null
+    },
+    "hopk": "HO00003891",
+    "hoCode": "A000007108",
+    "eventId": null,
+    "distributorName": "PRIS AUDIOVISUAIS S.A."
+   },
+   {
+    "id": "HO00003984",
+    "title": {
+     "text": "Astérix: O Reino Da Núbia",
+     "translations": []
+    },
+    "synopsis": {
+     "text": "Os irredutíveis gauleses são transformados em crianças inofensivas quando um raro elixir da juventude cai acidentalmente na poção mágica. Para encontrarem o antídoto e salvarem a aldeia do ataque dos romanos, Astérix e Obélix embarcam numa louca aventura até ao reino distante da Núbia.\n",
+     "translations": []
+    },
+    "shortSynopsis": {
+     "text": "Os gauleses viram crianças após um elixir da juventude cair na poção mágica. Astérix e Obélix vão à Núbia em busca do antídoto para salvar a aldeia dos romanos.",
+     "translations": []
+    },
+    "censorRatingId": "0000000010",
+    "censorRatingNote": null,
+    "releaseDate": "2026-12-03",
+    "runtimeInMinutes": 86,
+    "trailerUrl": "https://www.youtube.com/watch?v=Z1JwcSZ8r-M",
+    "displayPriority": 50,
+    "castAndCrew": [
+     {
+      "castAndCrewMemberId": "0000001782",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000009919",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000009920",
+      "roles": [
+       "Director"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000009921",
+      "roles": [
+       "Producer"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "HO00001413",
+      "roles": [
+       "Actor"
+      ]
+     }
+    ],
+    "genreIds": [
+     "0000000010"
+    ],
+    "externalIds": {
+     "moviexchangeReleaseId": "ed3e5aa7-b4e8-4c33-b2ad-c023cd153d73",
+     "corporateId": null
+    },
+    "hopk": "HO00003984",
+    "hoCode": "A000007271",
+    "eventId": null,
+    "distributorName": "LUSOMUNDO AUDIOVISUAIS, S.A."
+   },
+   {
+    "id": "HO00003995",
+    "title": {
+     "text": "Club Kid",
+     "translations": []
+    },
+    "synopsis": {
+     "text": "Um promotor de clubes de Nova Iorque, conhecido pelo seu estilo de vida agitado, vê a sua vida virada do avesso com a chegada do filho de 10 anos que nunca soube que tinha.\r\nFalado em inglês com legendas em português.",
+     "translations": []
+    },
+    "shortSynopsis": {
+     "text": "Um promotor de clubes de Nova Iorque, de vida agitada, vê a sua vida virada do avesso com a chegada do filho de 10 anos que nunca soube que tinha.",
+     "translations": []
+    },
+    "censorRatingId": "0000000014",
+    "censorRatingNote": null,
+    "releaseDate": "2026-12-10",
+    "runtimeInMinutes": 122,
+    "trailerUrl": null,
+    "displayPriority": 2,
+    "castAndCrew": [
+     {
+      "castAndCrewMemberId": "0000001382",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000007554",
+      "roles": [
+       "Producer"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "0000008816",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "HO00001011",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "HO00003012",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "HO00003892",
+      "roles": [
+       "Producer"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "HO00006786",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "HO00006787",
+      "roles": [
+       "Actor",
+       "Director"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "HO00006788",
+      "roles": [
+       "Actor"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "HO00006790",
+      "roles": [
+       "Producer"
+      ]
+     },
+     {
+      "castAndCrewMemberId": "HO00006791",
+      "roles": [
+       "Producer"
+      ]
+     }
+    ],
+    "genreIds": [
+     "0000000002",
+     "0000000011"
+    ],
+    "externalIds": {
+     "moviexchangeReleaseId": "9c6e9772-164f-4b91-a2f1-e71e87756493",
+     "corporateId": null
+    },
+    "hopk": "HO00003995",
+    "hoCode": "A000007293",
+    "eventId": null,
+    "distributorName": "Nitrato Filmes"
+   }
+  ],
+  "castAndCrew": [
+   {
+    "id": "0000000082",
+    "name": {
+     "givenName": "Zendaya",
+     "familyName": "",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000000263",
+    "name": {
+     "givenName": "Robert",
+     "familyName": "Pattinson",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000000353",
+    "name": {
+     "givenName": "Charlotte",
+     "familyName": "Rampling",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000000414",
+    "name": {
+     "givenName": "Javier",
+     "familyName": "Bardem",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000000698",
+    "name": {
+     "givenName": "Anya ",
+     "familyName": "Taylor-Joy",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000001181",
+    "name": {
+     "givenName": "Florence ",
+     "familyName": "Pugh",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000001411",
+    "name": {
+     "givenName": "Timothée ",
+     "familyName": "Chalamet",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000001882",
+    "name": {
+     "givenName": "Jason",
+     "familyName": "Momoa",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000002265",
+    "name": {
+     "givenName": "Rebecca",
+     "familyName": "Ferguson",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000003279",
+    "name": {
+     "givenName": "Denis",
+     "familyName": "Villeneuve",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000003280",
+    "name": {
+     "givenName": "Mary",
+     "familyName": "Parent",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000003281",
+    "name": {
+     "givenName": "Cale",
+     "familyName": "Boyter",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000003282",
+    "name": {
+     "givenName": "Joseph M.",
+     "familyName": "Caracciolo Jr.",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000005645",
+    "name": {
+     "givenName": "Isaach",
+     "familyName": "De Bankolé",
+     "middleName": null
+    }
+   },
+   {
+    "id": "HO00003258",
+    "name": {
+     "givenName": "Tanya",
+     "familyName": "Lapointe",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000009268",
+    "name": {
+     "givenName": "Glenn",
+     "familyName": "Close",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000000006",
+    "name": {
+     "givenName": "McKenna",
+     "familyName": "Grace",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000000163",
+    "name": {
+     "givenName": "Ralph",
+     "familyName": "Fiennes",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000002183",
+    "name": {
+     "givenName": "Maya",
+     "familyName": "Hawke",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000002796",
+    "name": {
+     "givenName": "Francis",
+     "familyName": "Lawrence",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000002797",
+    "name": {
+     "givenName": "Nina ",
+     "familyName": "Jacobson",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000002798",
+    "name": {
+     "givenName": "Brad",
+     "familyName": "Simpson",
+     "middleName": null
+    }
+   },
+   {
+    "id": "HO00002717",
+    "name": {
+     "givenName": "Jesse",
+     "familyName": "Plemons",
+     "middleName": null
+    }
+   },
+   {
+    "id": "HO00004367",
+    "name": {
+     "givenName": "Kieran",
+     "familyName": "Culkin",
+     "middleName": null
+    }
+   },
+   {
+    "id": "HO00004453",
+    "name": {
+     "givenName": "Elle",
+     "familyName": "Fanning",
+     "middleName": null
+    }
+   },
+   {
+    "id": "HO00006578",
+    "name": {
+     "givenName": "Joseph",
+     "familyName": "Zada",
+     "middleName": null
+    }
+   },
+   {
+    "id": "HO00006582",
+    "name": {
+     "givenName": "Meredith",
+     "familyName": "Wieck",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000001782",
+    "name": {
+     "givenName": "François-Xavier",
+     "familyName": "Demaison",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000009919",
+    "name": {
+     "givenName": "François",
+     "familyName": "De Brauer",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000009920",
+    "name": {
+     "givenName": "Alexandre",
+     "familyName": "Heboyan",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000009921",
+    "name": {
+     "givenName": "Philippe",
+     "familyName": "Bony",
+     "middleName": null
+    }
+   },
+   {
+    "id": "HO00001413",
+    "name": {
+     "givenName": "Issa",
+     "familyName": "Doumbia",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000001382",
+    "name": {
+     "givenName": "Diego",
+     "familyName": "Calva",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000007554",
+    "name": {
+     "givenName": "Ryan",
+     "familyName": "Heller",
+     "middleName": null
+    }
+   },
+   {
+    "id": "0000008816",
+    "name": {
+     "givenName": "Vicki",
+     "familyName": "Pepperdine",
+     "middleName": null
+    }
+   },
+   {
+    "id": "HO00001011",
+    "name": {
+     "givenName": "Colleen",
+     "familyName": "Camp",
+     "middleName": null
+    }
+   },
+   {
+    "id": "HO00003012",
+    "name": {
+     "givenName": "Kirby",
+     "familyName": "Howell-Baptiste",
+     "middleName": null
+    }
+   },
+   {
+    "id": "HO00003892",
+    "name": {
+     "givenName": "Alex",
+     "familyName": "Coco",
+     "middleName": null
+    }
+   },
+   {
+    "id": "HO00006786",
+    "name": {
+     "givenName": "Cara",
+     "familyName": "Delevingne",
+     "middleName": null
+    }
+   },
+   {
+    "id": "HO00006787",
+    "name": {
+     "givenName": "Jordan",
+     "familyName": "Firstman",
+     "middleName": null
+    }
+   },
+   {
+    "id": "HO00006788",
+    "name": {
+     "givenName": "Reggie",
+     "familyName": "Absolom",
+     "middleName": null
+    }
+   },
+   {
+    "id": "HO00006790",
+    "name": {
+     "givenName": "Michael",
+     "familyName": "Bloom",
+     "middleName": null
+    }
+   },
+   {
+    "id": "HO00006791",
+    "name": {
+     "givenName": "Galen",
+     "familyName": "Core",
+     "middleName": null
+    }
+   }
+  ],
+  "genres": [
+   {
+    "id": "0000000001",
+    "name": {
+     "text": "Ação",
+     "translations": [
+      {
+       "languageTag": "pt-PT",
+       "text": "Ação"
+      }
+     ]
+    },
+    "description": null
+   },
+   {
+    "id": "0000000002",
+    "name": {
+     "text": "Comédia",
+     "translations": [
+      {
+       "languageTag": "pt-PT",
+       "text": "Comédia"
+      }
+     ]
+    },
+    "description": null
+   },
+   {
+    "id": "0000000005",
+    "name": {
+     "text": "Musical",
+     "translations": [
+      {
+       "languageTag": "pt-PT",
+       "text": "Musical"
+      }
+     ]
+    },
+    "description": null
+   },
+   {
+    "id": "0000000009",
+    "name": {
+     "text": "Aventura",
+     "translations": [
+      {
+       "languageTag": "pt-PT",
+       "text": "Aventura"
+      }
+     ]
+    },
+    "description": null
+   },
+   {
+    "id": "0000000010",
+    "name": {
+     "text": "Animação",
+     "translations": [
+      {
+       "languageTag": "pt-PT",
+       "text": "Animação"
+      }
+     ]
+    },
+    "description": null
+   },
+   {
+    "id": "0000000011",
+    "name": {
+     "text": "Drama",
+     "translations": [
+      {
+       "languageTag": "pt-PT",
+       "text": "Drama"
+      }
+     ]
+    },
+    "description": null
+   },
+   {
+    "id": "0000000012",
+    "name": {
+     "text": "Ballet",
+     "translations": [
+      {
+       "languageTag": "pt-PT",
+       "text": "Ballet"
+      }
+     ]
+    },
+    "description": null
+   },
+   {
+    "id": "0000000015",
+    "name": {
+     "text": "Crime",
+     "translations": [
+      {
+       "languageTag": "pt-PT",
+       "text": "Crime"
+      }
+     ]
+    },
+    "description": null
+   },
+   {
+    "id": "0000000016",
+    "name": {
+     "text": "Documentário",
+     "translations": [
+      {
+       "languageTag": "pt-PT",
+       "text": "Documentário"
+      }
+     ]
+    },
+    "description": null
+   },
+   {
+    "id": "0000000021",
+    "name": {
+     "text": "Fantasia",
+     "translations": [
+      {
+       "languageTag": "pt-PT",
+       "text": "Fantasia"
+      }
+     ]
+    },
+    "description": null
+   },
+   {
+    "id": "0000000027",
+    "name": {
+     "text": "Thriller",
+     "translations": [
+      {
+       "languageTag": "pt-PT",
+       "text": "Triller"
+      }
+     ]
+    },
+    "description": null
+   },
+   {
+    "id": "0000000032",
+    "name": {
+     "text": "Ficção científica",
+     "translations": [
+      {
+       "languageTag": "pt-PT",
+       "text": "Ficção científica"
+      }
+     ]
+    },
+    "description": null
+   },
+   {
+    "id": "0000000042",
+    "name": {
+     "text": "História",
+     "translations": [
+      {
+       "languageTag": "pt-PT",
+       "text": "História"
+      }
+     ]
+    },
+    "description": null
+   }
+  ],
+  "censorRatings": [
+   {
+    "id": "0000000012",
+    "classification": {
+     "text": "M12",
+     "translations": []
+    },
+    "classificationDescription": {
+     "text": "Maiores de 12 anos",
+     "translations": []
+    },
+    "ageRestriction": {
+     "minimumAge": 0
+    }
+   },
+   {
+    "id": "0000000014",
+    "classification": {
+     "text": "M16",
+     "translations": []
+    },
+    "classificationDescription": {
+     "text": "Maiores de 16 anos",
+     "translations": []
+    },
+    "ageRestriction": {
+     "minimumAge": 0
+    }
+   },
+   {
+    "id": "0000000010",
+    "classification": {
+     "text": "M06",
+     "translations": []
+    },
+    "classificationDescription": {
+     "text": "Maiores de 6 anos",
+     "translations": []
+    },
+    "ageRestriction": {
+     "minimumAge": 0
+    }
+   },
+   {
+    "id": "0000000013",
+    "classification": {
+     "text": "M14",
+     "translations": []
+    },
+    "classificationDescription": {
+     "text": "Maiores de 14 anos",
+     "translations": []
+    },
+    "ageRestriction": {
+     "minimumAge": 0
+    }
+   }
+  ],
+  "attributes": [
+   {
+    "id": "0000000082",
+    "name": {
+     "text": "VP",
+     "translations": []
+    },
+    "shortName": {
+     "text": "VP",
+     "translations": []
+    }
+   },
+   {
+    "id": "0000000108",
+    "name": {
+     "text": "XL",
+     "translations": []
+    },
+    "shortName": {
+     "text": "XL.",
+     "translations": []
+    }
+   }
+  ]
+ }
+}

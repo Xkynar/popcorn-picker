@@ -1,0 +1,103 @@
+name: Release APK
+
+# Publishes a signed, installable APK as the GitHub release v<version>, using
+# the version in app.json. Pushes that don't change the version publish nothing.
+on:
+  push:
+    branches: [main]
+    paths: ['app.json']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check whether this version is already released
+        id: version
+        run: |
+          VERSION=$(jq -er .expo.version app.json)
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          if gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name' | grep -Fxq "v$VERSION"; then
+            echo "::notice::v$VERSION is already released. Bump version and versionCode in app.json to publish a new one."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check the signing secrets
+        if: steps.version.outputs.release == 'true'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$PASSWORD" ]; then
+            echo "::error::Add the ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD repository secrets. See docs/DEVELOPMENT.md."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.version.outputs.release == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        if: steps.version.outputs.release == 'true'
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.version.outputs.release == 'true'
+
+      - name: Install and test
+        if: steps.version.outputs.release == 'true'
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+
+      - name: Build the APK
+        if: steps.version.outputs.release == 'true'
+        run: |
+          npx expo prebuild --platform android --no-install
+          cd android
+          ./gradlew assembleRelease --no-daemon
+
+      # The generated project signs with a debug key that anyone can download.
+      # Replace that signature with the private release key.
+      - name: Sign the APK
+        if: steps.version.outputs.release == 'true'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          trap 'rm -f "$RUNNER_TEMP/release.keystore"' EXIT
+          echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          "$APKSIGNER" sign --ks "$RUNNER_TEMP/release.keystore" --ks-pass env:KEYSTORE_PASSWORD \
+            --out popcorn-picker.apk android/app/build/outputs/apk/release/app-release.apk
+          "$APKSIGNER" verify --print-certs popcorn-picker.apk | tee certs.txt
+          if grep -q 'CN=Android Debug' certs.txt; then
+            echo "::error::The APK is still signed with the debug key"
+            exit 1
+          fi
+
+      - name: Publish the release
+        if: steps.version.outputs.release == 'true'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release create "$TAG" popcorn-picker.apk \
+            --target "$GITHUB_SHA" \
+            --title "Popcorn Picker $TAG" \
+            --notes "Download **popcorn-picker.apk** below on your Android phone and open it to install (allow installs from your browser if asked)."
