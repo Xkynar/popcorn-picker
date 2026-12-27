@@ -6,8 +6,6 @@
   <a href="https://github.com/Xkynar/popcorn-picker/releases/latest"><b>⬇ Download for Android</b></a>
   &nbsp;·&nbsp;
   <a href="#features">Features</a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/Xkynar/popcorn-picker-ha">Home Assistant version</a>
 </p>
 
 # Stop guessing at the box office
@@ -73,12 +71,6 @@ Every new version installs over the old one, so updating is the same three steps
 
 If a chain can't be reached, the app still shows the others and tells you which
 one it couldn't load.
-
-## Also on Home Assistant
-
-Want the same rankings on your dashboard? The
-[Popcorn Picker Home Assistant integration](https://github.com/Xkynar/popcorn-picker-ha)
-uses the same sources and the same title matching.
 
 ## For developers
 
